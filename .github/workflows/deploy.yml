@@ -9,7 +9,6 @@ on:
       - deploy.json
       - deploy.ts
       - deployment/**
-      - package.json
       - mise.toml
       - .github/workflows/deploy.yml
   workflow_dispatch:

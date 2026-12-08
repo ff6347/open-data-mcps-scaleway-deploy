@@ -29,7 +29,7 @@ const validConfig = {
 function runCommand(command = "check", changes: Record<string, unknown> = {}) {
 	const directory = mkdtempSync(join(tmpdir(), "scaleway-deploy-"));
 	try {
-		for (const path of ["deploy.ts", "deployment", "package.json"]) {
+		for (const path of ["deploy.ts", "deployment"]) {
 			cpSync(new URL(`../${path}`, import.meta.url), join(directory, path), {
 				recursive: true,
 			});

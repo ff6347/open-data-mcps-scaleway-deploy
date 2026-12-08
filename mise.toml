@@ -1,14 +1,12 @@
-# ABOUTME: Pins the Scaleway CLI and deployment verification tools.
+# ABOUTME: Pins Node and the Scaleway CLI for deployment.
 # ABOUTME: Exposes explicit check, create, and deploy tasks without Docker builds.
 [tools]
 scaleway = "2.68.0"
 node = "24.23.0"
-pnpm = "12.25.1"
-actionlint = "1.7.12"
 
 [tasks.check]
-description = "Run offline syntax, lint, and deployment boundary checks"
-run = ["pnpm check", "actionlint"]
+description = "Run dependency-free deployment boundary checks"
+run = "node --test tests/*.test.ts"
 
 [tasks.create]
 description = "Create missing namespace and container; preserve an existing container"
