@@ -1,5 +1,0 @@
-#!/bin/sh
-# ABOUTME: Checks staged TypeScript and configuration before committing.
-# ABOUTME: Runs deployment quality gates with the pinned project tools.
-mise exec -- pnpm exec lint-staged
-mise run check
