@@ -109,6 +109,9 @@ function deploy(command: "create" | "deploy"): void {
 		`scaling-option.concurrent-requests-threshold=${config.concurrentRequests}`,
 		`timeout=${config.timeoutSeconds}s`,
 		`liveness-probe.http.path=${config.healthPath}`,
+		"liveness-probe.failure-threshold=3",
+		"liveness-probe.interval=30s",
+		"liveness-probe.timeout=5s",
 	];
 
 	let container = existing;
