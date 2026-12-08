@@ -4,6 +4,10 @@
 scaleway = "2.68.0"
 node = "24.23.0"
 
+[env]
+_.file = ".env"
+
+
 [tasks.check]
 description = "Run dependency-free deployment boundary checks"
 run = "node --test tests/*.test.ts"
