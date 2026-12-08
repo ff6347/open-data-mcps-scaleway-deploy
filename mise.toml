@@ -1,0 +1,28 @@
+# ABOUTME: Pins the Scaleway CLI and deployment verification tools.
+# ABOUTME: Exposes explicit check, create, and deploy tasks without Docker builds.
+[tools]
+scaleway = "2.68.0"
+jq = "1.8.2"
+shellcheck = "0.12.0"
+actionlint = "1.7.12"
+python = "3.14.7"
+ruff = "0.17.6"
+
+[tasks.check]
+description = "Run offline syntax, lint, and deployment boundary checks"
+run = [
+  "bash -n deploy.sh",
+  "bash -n deploy.conf",
+  "shellcheck -x deploy.sh",
+  "actionlint",
+  "ruff check tests/test-deploy.py",
+  "python3 -B tests/test-deploy.py",
+]
+
+[tasks.create]
+description = "Create missing namespace and container; preserve an existing container"
+run = "./deploy.sh create"
+
+[tasks.deploy]
+description = "Resolve the namespace and create or update the container"
+run = "./deploy.sh deploy"

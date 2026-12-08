@@ -1,0 +1,48 @@
+# ABOUTME: Deploys a published container image using the checked-in Scaleway settings.
+# ABOUTME: Serializes cloud changes and obtains credentials from GitHub Actions secrets.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - deploy.conf
+      - deploy.sh
+      - mise.toml
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Create missing resources or deploy configuration changes
+        type: choice
+        options: [deploy, create]
+        default: deploy
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scaleway-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: scaleway
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          version: "2026.8.14"
+      - name: Validate deployment settings
+        run: ./deploy.sh check
+      - name: Apply deployment
+        env:
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          COMMAND: ${{ inputs.command || 'deploy' }}
+        run: |
+          test -n "$SCW_ACCESS_KEY" || { echo "Missing SCW_ACCESS_KEY secret" >&2; exit 1; }
+          test -n "$SCW_SECRET_KEY" || { echo "Missing SCW_SECRET_KEY secret" >&2; exit 1; }
+          ./deploy.sh "$COMMAND"
