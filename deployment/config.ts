@@ -1,6 +1,6 @@
 // ABOUTME: Validates the non-secret deployment configuration.
 // ABOUTME: Rejects incomplete targets and invalid limits before cloud commands run.
-import type config from "../deploy.json";
+import type config from "../config.json";
 export type Config = typeof config;
 
 export function validateConfig(settings: Config): void {
@@ -13,11 +13,17 @@ export function validateConfig(settings: Config): void {
 		"privacy",
 		"healthPath",
 	] as const) {
-		if (typeof settings[field] !== "string" || !settings[field].trim()) {
-			throw new Error(`Set ${field} in deploy.json`);
+		if (
+			typeof settings[field] !== "string" ||
+			!settings[field].trim()
+		) {
+			throw new Error(`Set ${field} in config.json`);
 		}
 	}
-	for (const field of ["namespaceId", "namespaceName"] as const) {
+	for (const field of [
+		"namespaceId",
+		"namespaceName",
+	] as const) {
 		if (typeof settings[field] !== "string") {
 			throw new Error(`${field} must be a string`);
 		}
@@ -26,12 +32,22 @@ export function validateConfig(settings: Config): void {
 		throw new Error("Set namespaceId or namespaceName");
 	}
 
-	const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
-	for (const field of ["organizationId", "projectId", "namespaceId"] as const) {
+	const uuid =
+		/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+	for (const field of [
+		"organizationId",
+		"projectId",
+		"namespaceId",
+	] as const) {
 		if (field === "namespaceId" && !settings[field]) continue;
-		if (!uuid.test(settings[field])) throw new Error(`${field} must be a UUID`);
+		if (!uuid.test(settings[field]))
+			throw new Error(`${field} must be a UUID`);
 	}
-	if (!["fr-par", "nl-ams", "pl-waw", "it-mil"].includes(settings.region)) {
+	if (
+		!["fr-par", "nl-ams", "pl-waw", "it-mil"].includes(
+			settings.region,
+		)
+	) {
 		throw new Error("region is not supported by this CLI");
 	}
 	if (!["public", "private"].includes(settings.privacy)) {
@@ -52,7 +68,9 @@ export function validateConfig(settings: Config): void {
 	] as const) {
 		const value = settings[field];
 		if (!Number.isSafeInteger(value) || value < 0) {
-			throw new Error(`${field} must be a nonnegative safe integer`);
+			throw new Error(
+				`${field} must be a nonnegative safe integer`,
+			);
 		}
 		if (field !== "minScale" && value === 0) {
 			throw new Error(`${field} must be positive`);
@@ -61,5 +79,6 @@ export function validateConfig(settings: Config): void {
 	if (settings.minScale > settings.maxScale) {
 		throw new Error("minScale must not exceed maxScale");
 	}
-	if (settings.port > 65535) throw new Error("port must not exceed 65535");
+	if (settings.port > 65535)
+		throw new Error("port must not exceed 65535");
 }

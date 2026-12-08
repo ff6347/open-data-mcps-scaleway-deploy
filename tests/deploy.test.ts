@@ -35,7 +35,7 @@ function runCommand(command = "check", changes: Record<string, unknown> = {}) {
 			});
 		}
 		writeFileSync(
-			join(directory, "deploy.json"),
+			join(directory, "config.json"),
 			JSON.stringify({ ...validConfig, ...changes }),
 		);
 		return spawnSync(

@@ -1,6 +1,9 @@
 // ABOUTME: Validates Scaleway resource responses and selects exact-name matches.
 // ABOUTME: Rejects malformed, ambiguous, or out-of-scope lists before creation.
-export type Resource = Record<string, unknown> & { id: string; name: string };
+export type Resource = Record<string, unknown> & {
+	id: string;
+	name: string;
+};
 
 export function readResource(value: unknown): Resource {
 	if (
@@ -14,7 +17,9 @@ export function readResource(value: unknown): Resource {
 		typeof value.name !== "string" ||
 		!value.name
 	) {
-		throw new Error("Invalid resource: expected a nonempty ID and name");
+		throw new Error(
+			"Invalid resource: expected a nonempty ID and name",
+		);
 	}
 	return value as Resource;
 }
@@ -25,12 +30,21 @@ export function selectResource(
 	scopeId: string,
 	name: string,
 ): Resource | undefined {
-	if (!Array.isArray(value)) throw new Error("Expected a resource list");
+	if (!Array.isArray(value))
+		throw new Error("Expected a resource list");
 	const resources = value.map(readResource);
-	if (resources.some((resource) => resource[scopeField] !== scopeId)) {
-		throw new Error("Resource list contains out-of-scope entries");
+	if (
+		resources.some(
+			(resource) => resource[scopeField] !== scopeId,
+		)
+	) {
+		throw new Error(
+			"Resource list contains out-of-scope entries",
+		);
 	}
-	const matches = resources.filter((resource) => resource.name === name);
+	const matches = resources.filter(
+		(resource) => resource.name === name,
+	);
 	if (matches.length > 1)
 		throw new Error(`Ambiguous exact-name matches for ${name}`);
 	return matches[0];

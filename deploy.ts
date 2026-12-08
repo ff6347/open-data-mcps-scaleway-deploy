@@ -1,7 +1,7 @@
 // ABOUTME: Creates or updates a Scaleway container using the installed scw CLI.
 // ABOUTME: Resolves namespaces safely without building images or deleting resources.
 import { spawnSync } from "node:child_process";
-import config from "./deploy.json" with { type: "json" };
+import config from "./config.json" with { type: "json" };
 import { validateConfig } from "./deployment/config.ts";
 import {
 	type Resource,
@@ -37,7 +37,9 @@ function scw(
 	);
 	if (result.error) throw result.error;
 	if (result.status !== 0) {
-		throw new Error(result.stderr.trim() || `scw ${kind} ${command} failed`);
+		throw new Error(
+			result.stderr.trim() || `scw ${kind} ${command} failed`,
+		);
 	}
 	return JSON.parse(result.stdout) as unknown;
 }
@@ -45,7 +47,9 @@ function scw(
 function resolveNamespace(): Resource {
 	let namespace: Resource | undefined;
 	if (config.namespaceId) {
-		namespace = readResource(scw("namespace", "get", config.namespaceId));
+		namespace = readResource(
+			scw("namespace", "get", config.namespaceId),
+		);
 	} else {
 		namespace = selectResource(
 			scw(
@@ -74,7 +78,9 @@ function resolveNamespace(): Resource {
 		namespace.project_id !== config.projectId ||
 		(config.namespaceId && namespace.id !== config.namespaceId)
 	) {
-		throw new Error("Namespace does not match the configured project and ID");
+		throw new Error(
+			"Namespace does not match the configured project and ID",
+		);
 	}
 	return namespace;
 }
@@ -118,11 +124,21 @@ function deploy(command: "create" | "deploy"): void {
 			),
 		);
 	} else if (command === "deploy") {
-		scw("container", "update", container.id, ...settings, "--wait");
+		scw(
+			"container",
+			"update",
+			container.id,
+			...settings,
+			"--wait",
+		);
 	} else {
-		console.log("Container already exists; create leaves it unchanged.");
+		console.log(
+			"Container already exists; create leaves it unchanged.",
+		);
 	}
-	console.log(`Namespace: ${namespace.id}\nContainer: ${container.id}`);
+	console.log(
+		`Namespace: ${namespace.id}\nContainer: ${container.id}`,
+	);
 }
 
 function main(): void {
@@ -131,7 +147,9 @@ function main(): void {
 		process.argv.length > 3 ||
 		!["check", "create", "deploy"].includes(command)
 	) {
-		throw new Error("Usage: node deploy.ts [check|create|deploy]");
+		throw new Error(
+			"Usage: node deploy.ts [check|create|deploy]",
+		);
 	}
 	validateConfig(config);
 	if (command === "check") {
