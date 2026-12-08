@@ -6,8 +6,10 @@ on:
   push:
     branches: [main]
     paths:
-      - deploy.conf
-      - deploy.sh
+      - deploy.json
+      - deploy.ts
+      - deployment/**
+      - package.json
       - mise.toml
       - .github/workflows/deploy.yml
   workflow_dispatch:
@@ -36,7 +38,7 @@ jobs:
         with:
           version: "2026.8.14"
       - name: Validate deployment settings
-        run: ./deploy.sh check
+        run: node deploy.ts check
       - name: Apply deployment
         env:
           SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
@@ -45,4 +47,4 @@ jobs:
         run: |
           test -n "$SCW_ACCESS_KEY" || { echo "Missing SCW_ACCESS_KEY secret" >&2; exit 1; }
           test -n "$SCW_SECRET_KEY" || { echo "Missing SCW_SECRET_KEY secret" >&2; exit 1; }
-          ./deploy.sh "$COMMAND"
+          node deploy.ts "$COMMAND"

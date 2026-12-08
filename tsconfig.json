@@ -1,0 +1,16 @@
+// ABOUTME: Checks deployment scripts and tests without generating JavaScript.
+// ABOUTME: Matches native TypeScript execution in the pinned Node runtime.
+{
+	"compilerOptions": {
+		"target": "ES2024",
+		"module": "NodeNext",
+		"strict": true,
+		"noEmit": true,
+		"resolveJsonModule": true,
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		"types": ["node"]
+	},
+	"include": ["deploy.ts", "deployment/**/*.ts", "tests/*.test.ts"]
+}

@@ -1,0 +1,23 @@
+{
+	"name": "open-data-mcps-scaleway-deploy",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.25.1",
+	"scripts": {
+		"check": "tsc --noEmit && biome check . && node --test tests/*.test.ts",
+		"test": "node --test tests/*.test.ts",
+		"create": "node deploy.ts create",
+		"deploy": "node deploy.ts deploy",
+		"prepare": "husky"
+	},
+	"lint-staged": {
+		"*.{ts,json,jsonc}": "biome check"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"@types/node": "24.19.4",
+		"husky": "9.1.7",
+		"lint-staged": "17.7.0",
+		"typescript": "7.0.2"
+	}
+}

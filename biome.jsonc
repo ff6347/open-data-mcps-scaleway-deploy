@@ -1,0 +1,11 @@
+// ABOUTME: Lints and formats deployment TypeScript and JSON files.
+// ABOUTME: Uses Git ignore rules to exclude local state and dependencies.
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"formatter": { "indentStyle": "tab", "lineWidth": 80 },
+	"javascript": {
+		"formatter": { "quoteStyle": "double", "semicolons": "always" }
+	},
+	"linter": { "enabled": true, "rules": { "preset": "recommended" } }
+}

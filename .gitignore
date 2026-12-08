@@ -1,6 +1,7 @@
 # ABOUTME: Keeps private agent state and local credentials out of version control.
 # ABOUTME: Allows credential-free environment examples to be tracked.
 .agents/
+node_modules/
 .env
 .env.*
 !.env.example
