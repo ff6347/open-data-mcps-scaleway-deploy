@@ -25,12 +25,12 @@ Fill in `SCW_ACCESS_KEY` and `SCW_SECRET_KEY` in `.env`. Mise loads it automatic
 
 Fill in `config.json` with your target:
 
-| Field | Where to find it in Scaleway |
-| --- | --- |
-| `organizationId` | Organization settings → Organization ID |
-| `projectId` | Selected project's dashboard/settings → Project ID, not its name |
-| `region` | Namespace region: Paris/PAR is `fr-par` |
-| `namespaceId` | Serverless → Containers → namespace → Namespace ID |
+| Field            | Where to find it in Scaleway                                     |
+| ---------------- | ---------------------------------------------------------------- |
+| `organizationId` | Organization settings → Organization ID                          |
+| `projectId`      | Selected project's dashboard/settings → Project ID, not its name |
+| `region`         | Namespace region: Paris/PAR is `fr-par`                          |
+| `namespaceId`    | Serverless → Containers → namespace → Namespace ID               |
 
 To create a namespace instead, leave `namespaceId` empty and set `namespaceName`.
 
@@ -56,7 +56,53 @@ Copy the endpoint from the container's Scaleway overview. `/health` should retur
 
 Add `SCW_ACCESS_KEY` and `SCW_SECRET_KEY` as **repository Actions secrets** under **Settings → Secrets and variables → Actions**. No GitHub environment or uploaded `.env` is needed.
 
-The [Deploy workflow](.github/workflows/deploy.yml) runs after relevant pushes to `main`, or manually with `create`/`deploy`. Fill in `config.json` before running it.
+The Deploy workflow below runs after relevant pushes to `main`, or manually with `create`/`deploy`. Fill in `config.json` before running it.
+
+```yaml
+name: Deploy to Scaleway
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - config.json
+      - deploy.ts
+      - deployment/**
+      - mise.toml
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Create missing resources or deploy configuration changes
+        type: choice
+        options: [deploy, create]
+        default: deploy
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scaleway-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          version: "2026.8.14"
+      - name: Validate deployment settings
+        run: node deploy.ts check
+      - name: Apply deployment
+        env:
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          COMMAND: ${{ inputs.command || 'deploy' }}
+        run: node deploy.ts "$COMMAND"
+```
 
 ## Gotchas
 
