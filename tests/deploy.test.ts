@@ -26,7 +26,11 @@ const validConfig = {
 	healthPath: "/health",
 };
 
-function runCommand(command = "check", changes: Record<string, unknown> = {}) {
+function runCommand(
+	command = "check",
+	changes: Record<string, unknown> = {},
+	environment: Record<string, string> = {},
+) {
 	const directory = mkdtempSync(join(tmpdir(), "scaleway-deploy-"));
 	try {
 		for (const path of ["deploy.ts", "deployment"]) {
@@ -45,9 +49,13 @@ function runCommand(command = "check", changes: Record<string, unknown> = {}) {
 				cwd: directory,
 				env: {
 					...process.env,
-					SCW_CONFIG_PATH: join(directory, "scw.yaml"),
+					SCW_DEFAULT_ORGANIZATION_ID: undefined,
+					SCW_DEFAULT_PROJECT_ID: undefined,
+					SCW_DEFAULT_REGION: undefined,
 					SCW_ACCESS_KEY: "",
 					SCW_SECRET_KEY: "",
+					...environment,
+					SCW_CONFIG_PATH: join(directory, "scw.yaml"),
 					SCW_PROFILE: "",
 					SCW_API_URL: "http://127.0.0.1:1",
 				},
@@ -64,8 +72,9 @@ function assertRejected(
 	changes: Record<string, unknown>,
 	message: string,
 	command = "check",
+	environment: Record<string, string> = {},
 ) {
-	const result = runCommand(command, changes);
+	const result = runCommand(command, changes, environment);
 	assert.ifError(result.error);
 	assert.notEqual(result.status, 0);
 	assert.equal(result.stdout, "");
@@ -145,6 +154,60 @@ test("failed namespace lookup stops before mutation", () => {
 			);
 		}
 	}
+});
+
+test("environment overrides are resolved before validation", () => {
+	const result = runCommand(
+		"check",
+		{ organizationId: "invalid", projectId: "invalid", region: "invalid" },
+		{
+			SCW_DEFAULT_ORGANIZATION_ID: validConfig.organizationId,
+			SCW_DEFAULT_PROJECT_ID: validConfig.projectId,
+			SCW_DEFAULT_REGION: "nl-ams",
+		},
+	);
+	assert.ifError(result.error);
+	assert.equal(result.status, 0, result.stderr);
+	assert.equal(result.stdout, "Configuration valid.\n");
+	assert.equal(result.stderr, "");
+});
+
+test("invalid or empty environment overrides do not fall back to JSON", () => {
+	for (const [variable, field] of [
+		["SCW_DEFAULT_ORGANIZATION_ID", "organizationId"],
+		["SCW_DEFAULT_PROJECT_ID", "projectId"],
+		["SCW_DEFAULT_REGION", "region"],
+	]) {
+		for (const value of ["invalid", ""]) {
+			assertRejected({}, field, "check", { [variable]: value });
+		}
+	}
+});
+
+test("the CLI request uses the environment project and region", () => {
+	const projectId = "33333333-3333-4333-8333-333333333333";
+	const result = runCommand("create", {}, {
+		SCW_ACCESS_KEY: "SCW11111111111111111",
+		SCW_SECRET_KEY: validConfig.projectId,
+		SCW_DEFAULT_ORGANIZATION_ID: validConfig.organizationId,
+		SCW_DEFAULT_PROJECT_ID: projectId,
+		SCW_DEFAULT_REGION: "nl-ams",
+	});
+	assert.ifError(result.error);
+	assert.notEqual(result.status, 0);
+	assert.equal(result.stdout, "");
+	const failure: unknown = JSON.parse(result.stderr.replace(/^Error: /, ""));
+	assert.ok(
+		typeof failure === "object" && failure !== null &&
+		"error" in failure && typeof failure.error === "string",
+	);
+	assert.match(failure.error, /connection refused/);
+	const match = failure.error.match(/Get "([^"]+)"/);
+	assert.ok(match, failure.error);
+	const url = new URL(match[1]);
+	assert.equal(url.origin, "http://127.0.0.1:1");
+	assert.equal(url.pathname, "/containers/v1/regions/nl-ams/namespaces");
+	assert.equal(url.searchParams.get("project_id"), projectId);
 });
 
 test("unknown commands are rejected", () => {

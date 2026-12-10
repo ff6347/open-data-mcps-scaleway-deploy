@@ -1,7 +1,20 @@
-// ABOUTME: Validates the non-secret deployment configuration.
+// ABOUTME: Resolves and validates non-secret deployment settings.
 // ABOUTME: Rejects incomplete targets and invalid limits before cloud commands run.
 import type config from "../config.json";
 export type Config = typeof config;
+
+export function resolveConfig(
+	settings: Config,
+	environment: Record<string, string | undefined>,
+): Config {
+	return {
+		...settings,
+		organizationId:
+			environment.SCW_DEFAULT_ORGANIZATION_ID ?? settings.organizationId,
+		projectId: environment.SCW_DEFAULT_PROJECT_ID ?? settings.projectId,
+		region: environment.SCW_DEFAULT_REGION ?? settings.region,
+	};
+}
 
 export function validateConfig(settings: Config): void {
 	for (const field of [
@@ -17,7 +30,7 @@ export function validateConfig(settings: Config): void {
 			typeof settings[field] !== "string" ||
 			!settings[field].trim()
 		) {
-			throw new Error(`Set ${field} in config.json`);
+			throw new Error(`Set ${field} in the deployment configuration`);
 		}
 	}
 	for (const field of [

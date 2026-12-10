@@ -1,13 +1,15 @@
 // ABOUTME: Creates or updates a Scaleway container using the installed scw CLI.
 // ABOUTME: Resolves namespaces safely without building images or deleting resources.
 import { spawnSync } from "node:child_process";
-import config from "./config.json" with { type: "json" };
-import { validateConfig } from "./deployment/config.ts";
+import settings from "./config.json" with { type: "json" };
+import { resolveConfig, validateConfig } from "./deployment/config.ts";
 import {
 	type Resource,
 	readResource,
 	selectResource,
 } from "./deployment/resources.ts";
+
+const config = resolveConfig(settings, process.env);
 
 function scw(
 	kind: "namespace" | "container",

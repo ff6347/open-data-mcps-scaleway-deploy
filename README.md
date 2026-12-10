@@ -21,6 +21,8 @@ cp -n env.sample .env
 
 Fill in `SCW_ACCESS_KEY` and `SCW_SECRET_KEY` in `.env`. Mise loads it automatically; never commit it.
 
+`SCW_DEFAULT_ORGANIZATION_ID`, `SCW_DEFAULT_PROJECT_ID`, and `SCW_DEFAULT_REGION` override matching `config.json` fields. Unset variables fall back to JSON; empty or invalid overrides fail validation.
+
 ## 2. Configure the target
 
 Fill in `config.json` with your target:
