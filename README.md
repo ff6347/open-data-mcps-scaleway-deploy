@@ -23,7 +23,7 @@ Fill in `SCW_ACCESS_KEY` and `SCW_SECRET_KEY` in `.env`. Mise loads it automatic
 
 ## 2. Configure the target
 
-Edit `config.json`, replacing the checked-in POC target:
+Fill in `config.json` with your target:
 
 | Field | Where to find it in Scaleway |
 | --- | --- |
@@ -54,7 +54,9 @@ Copy the endpoint from the container's Scaleway overview. `/health` should retur
 
 ## 4. Deploy through GitHub Actions
 
-Create a GitHub environment named `scaleway` with secrets `SCW_ACCESS_KEY` and `SCW_SECRET_KEY`. Once the workflow is on `main`, pushing deployment/configuration changes triggers **Deploy**. You can also run it manually with `create` or `deploy`. Do not upload `.env`.
+Add `SCW_ACCESS_KEY` and `SCW_SECRET_KEY` as **repository Actions secrets** under **Settings → Secrets and variables → Actions**. No GitHub environment or uploaded `.env` is needed.
+
+The [Deploy workflow](.github/workflows/deploy.yml) runs after relevant pushes to `main`, or manually with `create`/`deploy`. Fill in `config.json` before running it.
 
 ## Gotchas
 
